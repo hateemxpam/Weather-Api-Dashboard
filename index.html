@@ -1,0 +1,229 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Weather Dashboard with real-time weather data, forecasts, and interactive charts">
+    <meta name="keywords" content="weather, dashboard, forecast, temperature, humidity">
+    <title>Weather Dashboard Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-cloud-sun"></i> Weather Dashboard Pro</h1>
+                <div class="header-info">
+                    <div class="time">
+                        <i class="fas fa-clock"></i>
+                        <span id="time"></span>
+                    </div>
+                    <div class="date">
+                        <i class="fas fa-calendar"></i>
+                        <span id="date"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-section">
+            <div class="search-container">
+                <div class="search-input-group">
+                    <i class="fas fa-search search-icon"></i>
+                    <input 
+                        type="text" 
+                        id="citySearch" 
+                        placeholder="Enter city name..."
+                        aria-label="City name"
+                        autocomplete="off"
+                    >
+                </div>
+                <button id="searchButton" aria-label="Search weather">
+                    <i class="fas fa-search"></i>
+                    Search
+                </button>
+                <button id="locationButton" aria-label="Use current location">
+                    <i class="fas fa-location-arrow"></i>
+                    My Location
+                </button>
+            </div>
+            <div class="unit-toggle">
+                <button id="celsiusBtn" class="unit-btn active" data-unit="metric">°C</button>
+                <button id="fahrenheitBtn" class="unit-btn" data-unit="imperial">°F</button>
+            </div>
+        </div>
+
+        <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading weather data...</p>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="errorText"></span>
+        </div>
+
+        <main id="mainContent" style="display: none;">
+            <section class="weather-info">
+                <div class="temperature-weather">
+                    <div class="weather-header">
+                        <h3><i class="fas fa-thermometer-half"></i> Current Weather</h3>
+                        <div class="location-info">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="cityName">--</span>
+                        </div>
+                    </div>
+                    <div class="temperature-display">
+                        <div class="main-temp">
+                            <span id="temperature">--</span>
+                            <span class="temp-unit" id="tempUnit">°C</span>
+                        </div>
+                        <div class="feels-like">
+                            Feels like: <span id="feelsLike">--</span><span class="temp-unit">°C</span>
+                        </div>
+                    </div>
+                    <div class="weather-description">
+                        <img id="weatherIcon" src="" alt="Weather icon" style="display: none;">
+                        <span id="weatherDescription">--</span>
+                    </div>
+                </div>
+
+                <div class="details">
+                    <h3><i class="fas fa-info-circle"></i> Weather Details</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <i class="fas fa-tint"></i>
+                            <div>
+                                <span class="detail-label">Humidity</span>
+                                <span class="detail-value" id="humidity">--</span>%
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-wind"></i>
+                            <div>
+                                <span class="detail-label">Wind Speed</span>
+                                <span class="detail-value" id="windSpeed">--</span> m/s
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-eye"></i>
+                            <div>
+                                <span class="detail-label">Visibility</span>
+                                <span class="detail-value" id="visibility">--</span> km
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-cloud"></i>
+                            <div>
+                                <span class="detail-label">Cloudiness</span>
+                                <span class="detail-value" id="cloudiness">--</span>%
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <div>
+                                <span class="detail-label">Pressure</span>
+                                <span class="detail-value" id="pressure">--</span> hPa
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-thermometer-empty"></i>
+                            <div>
+                                <span class="detail-label">Min/Max</span>
+                                <span class="detail-value" id="tempRange">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sunrise-sunset">
+                    <h3><i class="fas fa-sun"></i> Sun Times</h3>
+                    <div class="sun-times">
+                        <div class="sun-time">
+                            <i class="fas fa-sunrise"></i>
+                            <div>
+                                <span class="time-label">Sunrise</span>
+                                <span class="time-value" id="sunrise">--</span>
+                            </div>
+                        </div>
+                        <div class="sun-time">
+                            <i class="fas fa-sunset"></i>
+                            <div>
+                                <span class="time-label">Sunset</span>
+                                <span class="time-value" id="sunset">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="forecast">
+                <h3><i class="fas fa-calendar-alt"></i> 5-Day Forecast</h3>
+                <div class="forecast-grid" id="forecastGrid">
+                    <!-- Forecast days will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <section class="charts-section">
+                <h3><i class="fas fa-chart-line"></i> Weather Analytics</h3>
+                <div class="chart-grid">
+                    <div class="chart-item doughnut-chart">
+                        <h4>Weather Conditions Distribution</h4>
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
+                    <div class="chart-item line-chart">
+                        <h4>Temperature Trend</h4>
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                    <div class="chart-item bar-chart">
+                        <h4>Temperature Comparison</h4>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- AI Assistant Button -->
+        <button id="aiAssistantButton" class="ai-assistant-btn" aria-label="Open AI Weather Assistant">
+            <i class="fas fa-robot"></i>
+            <span>AI Assistant</span>
+        </button>
+
+        <!-- AI Assistant Modal -->
+        <div id="aiAssistantModal" class="modal" role="dialog" aria-labelledby="modal-title">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title"><i class="fas fa-robot"></i> AI Weather Assistant</h2>
+                    <button class="close" aria-label="Close modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="chatbox">
+                        <div id="chat-output" role="log" aria-live="polite">
+                            <div class="bot-message">
+                                <i class="fas fa-robot"></i>
+                                <p>Hello! I'm your AI weather assistant. Ask me anything about the weather, forecasts, or weather-related tips!</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <input 
+                                type="text" 
+                                id="chatInput" 
+                                placeholder="Ask about weather..."
+                                aria-label="Type your message"
+                            >
+                            <button id="sendButton" aria-label="Send message">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
